@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { refresh } from '@/lib/data';
 import { useApp } from '@/components/app';
 import { Avatar, Btn, Field, Form, Icon, Page, Row, Toggle, useOverlay } from '@/components/ui';
 import { deleteAccount, saveSetting } from '@/app/actions/account';
@@ -10,8 +10,8 @@ const NOTI = [['messages', 'Messages from my Twin', 'Drafts and questions it pas
 const Seg = ({ label, opts, cur, set }: { label: string; opts: [string, string, string?][]; cur: string; set: (v: string) => void }) => <div className="row segrow"><b className="grow">{label}</b><div className="seg" role="group" aria-label={label}>{opts.map(([v, l, i]) => <button key={v} type="button" aria-pressed={v === cur} onClick={() => set(v)}>{i && <Icon n={i} s={17} />}{l}</button>)}</div></div>;
 const leave = () => { try { localStorage.clear(); sessionStorage.clear(); } catch { /* storage blocked */ } window.location.replace('/'); };
 export default function Settings() {
-  const { me, priv, face, T } = useApp(), { open, close, toast } = useOverlay(), r = useRouter(), [local, setLocal] = useState<Record<string, boolean>>({});
-  const save = async (g: 'privacy' | 'notif' | 'lang' | 'theme', k: string, v: boolean | string) => { if (typeof v === 'boolean') setLocal((x) => ({ ...x, [g + k]: v })); const x = await saveSetting(g, k, v).catch(() => ({ ok: false as const, error: 'We could not reach the server.' })); if (!x.ok) { toast(x.error, 'bad'); setLocal((y) => { const { [g + k]: _, ...rest } = y; return rest; }); } else r.refresh(); };
+  const { me, priv, face, T } = useApp(), { open, close, toast } = useOverlay(), [local, setLocal] = useState<Record<string, boolean>>({});
+  const save = async (g: 'privacy' | 'notif' | 'lang' | 'theme', k: string, v: boolean | string) => { if (typeof v === 'boolean') setLocal((x) => ({ ...x, [g + k]: v })); const x = await saveSetting(g, k, v).catch(() => ({ ok: false as const, error: 'We could not reach the server.' })); if (!x.ok) { toast(x.error, 'bad'); setLocal((y) => { const { [g + k]: _, ...rest } = y; return rest; }); } else void refresh('me'); };
   return <Page title={T('Settings')}><h2>Account</h2><div className="card list"><Row go="/profile" pic={<Avatar name={face.name} url={face.pic} color={face.color} />} title={face.name} sub={`@${face.handle}`} /><Row go="/qr" i="qr-code" title="QR Pass" /><Row go="/connected" i="link" title="Connected accounts" sub="WhatsApp, Instagram and Messenger. Planned" /></div>
     <h2>Look and language</h2><div className="card list"><Seg label="Appearance" opts={[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']]} cur={priv.theme} set={(v) => { document.documentElement.dataset.theme = v; void save('theme', '', v); }} /><Seg label="App language" opts={[['en', 'English'], ['ne', 'नेपाली']]} cur={priv.lang} set={(v) => void save('lang', '', v)} /><p className="hint">Nepali covers the navigation and page titles for now.</p></div>
     <h2>Privacy</h2><div className="card list">{PRIV.map(([k, l, s]) => <Toggle key={k} on={local['privacy' + k] ?? !!priv.privacy[k]} set={(v) => void save('privacy', k, v)} label={l} sub={s} />)}<Row go="/blocked" i="ban" title="Blocked people" /><Row go="/privacy" i="lock" title="How your data is used" /></div>

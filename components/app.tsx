@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { mutate } from 'swr';
 import { db } from '@/lib/supabase';
-import { refresh, useChats, useMyBiz, useOrders } from '@/lib/data';
+import { refresh, useChats, useMe, useMyBiz, useOrders } from '@/lib/data';
 import type { Biz, Message, Private, Profile } from '@/lib/types';
-import { heartbeat } from '@/app/actions/account';
+import { quiet } from '@/lib/quiet';
 import { createBusiness, saveShop } from '@/app/actions/business';
-import { Avatar, Btn, Field, Form, Icon, IconBtn, Logo, Row, Select, Spin, Twin, OverlayProvider, useOverlay } from './ui';
+import { Avatar, Btn, Failed, Field, Form, Icon, IconBtn, Logo, Row, Select, Spin, Twin, OverlayProvider, useOverlay } from './ui';
 import { plural } from '@/lib/format';
 
 const NE: Record<string, string> = { Stories: 'स्टोरी', Hubs: 'हब', Profile: 'प्रोफाइल', 'Mariana Twin': 'मारियाना ट्विन', Megaphone: 'घोषणा', Vault: 'भल्ट', Orders: 'अर्डर', 'My orders': 'मेरा अर्डर', Settings: 'सेटिङ', Search: 'खोज्नुहोस्', Chats: 'कुराकानी', Notifications: 'सूचना', 'Help and support': 'सहायता', Shop: 'पसल', Shops: 'पसलहरू', Menu: 'मेनु', Products: 'सामान' };
@@ -18,11 +18,17 @@ const Ctx = createContext<App>(null!);
 export const useApp = () => useContext(Ctx);
 
 const TOP = ['/home', '/stories', '/shop', '/hubs', '/twin', '/orders', '/megaphone', '/vault', '/settings', '/profile'];
-export function AppShell({ me, priv, children }: { me: Profile; priv: Private; children: ReactNode }) {
+export function AppShell({ children }: { children: ReactNode }) {
+  const { data: who, error, mutate: again } = useMe(), go = who && 'go' in who ? who.go : null;
+  useEffect(() => { if (go) window.location.replace(go); }, [go]);
+  if (who && 'me' in who && who.me) return <Shell me={who.me} priv={who.priv} key={who.me.id}>{children}</Shell>;
+  return <div id="app" className="bare">{error && !go ? <Failed retry={() => again()} /> : <Spin />}</div>;
+}
+function Shell({ me, priv, children }: { me: Profile; priv: Private; children: ReactNode }) {
   const { data: bizs } = useMyBiz(me.id), path = usePathname(), [cur, setCur] = useState<string | null>(null), [last, setLast] = useState<string | null>(null);
   useEffect(() => { try { setCur(localStorage.getItem('biz')); setLast(localStorage.getItem('lastBiz')); } catch { /* storage blocked */ } }, []);
   useEffect(() => { document.documentElement.dataset.theme = priv.theme; document.documentElement.lang = priv.lang; }, [priv.theme, priv.lang]);
-  useEffect(() => { const beat = () => { if (!document.hidden) void heartbeat().catch(() => {}); }; beat(); const t = setInterval(beat, 60000); return () => clearInterval(t); }, []);
+  useEffect(() => { const beat = () => { if (!document.hidden) void quiet('beat').catch(() => {}); }; beat(); const t = setInterval(beat, 60000); return () => clearInterval(t); }, []);
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>; const due = new Set<string>();
     const soon = (...k: string[]) => { k.forEach((x) => due.add(x)); clearTimeout(t); t = setTimeout(() => { refresh(...due); due.clear(); }, 120); };

@@ -26,7 +26,7 @@ export async function createBusiness(d: { name: string; category: string; addres
       if (r.error?.code === '23505') continue;
       const id = must(r).id as string;
       must(await admin.from('shops').insert({ business_id: id, name: 'Main shop', address }).select('id'));
-      must(await admin.from('twin_settings').insert({ business_id: id }).select('business_id'));
+      must(await admin.from('twin_settings').insert({ business_id: id, negotiate: true }).select('business_id'));
       return id;
     }
     throw new Say('Please try a slightly different name.');

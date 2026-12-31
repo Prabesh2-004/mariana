@@ -23,10 +23,14 @@ People register with a name, email and password, and the email address is not ve
 
 Any host that runs Next.js works. Add the same variables from `.env.local`, and set `NEXT_PUBLIC_SITE_URL` to your real address, because QR codes use it. The Twin replies after the customer's request has finished, so functions must be allowed to run for 60 seconds.
 
+`vercel.json` runs the functions in Dublin (`dub1`), next to the Supabase database in Ireland. If you move the database, change this to the nearest region, or every save becomes slow.
+
 ## How the Twin works
 
 - It exists only for businesses. The server starts it only for a customer's message to a shop whose Twin is on. Personal chats never reach it.
 - Gemini reads the message and says what the customer wants. `lib/twin.ts` works out every price. Gemini is never given the lowest price, and the database refuses an order below it.
+- When price offers are on, it bargains in steps for any quantity and stops at the lowest price. When they are off, it gives no discounts.
+- Customers do not see a label on its replies. The shop page says when the assistant is on, and it answers honestly if someone asks whether it is a bot.
 - If Gemini writes an amount the shop never published, the reply is held back and the owner is asked.
 - When Gemini is down or the free limit is used up, the customer is told that the owner will reply, and the owner is notified.
 - One business gets at most `TWIN_DAILY_LIMIT` AI replies a day, so one shop cannot use up your whole quota.

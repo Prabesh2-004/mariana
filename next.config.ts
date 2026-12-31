@@ -16,6 +16,8 @@ const csp = [
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  // Screens hold no data of their own, so the browser may keep and reuse them.
+  experimental: { staleTimes: { dynamic: 300, static: 300 } },
   // Stories used to be called Pulse.
   async redirects() { return [{ source: '/pulse', destination: '/stories', permanent: false }, { source: '/pulse/new', destination: '/stories/new', permanent: false }]; },
   async headers() {

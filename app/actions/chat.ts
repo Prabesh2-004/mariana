@@ -60,8 +60,8 @@ type Outgoing = { kind: 'text' | 'product' | 'image' | 'voice' | 'doc' | 'place'
 export async function sendMessage(convId: string, m: Outgoing) {
   return asMe(async (me) => {
     const { c, owner, other } = await open(me.id, convId);
-    if (await blockedBetween(me.id, other)) throw new Say('You cannot send messages in this chat.');
-    await limit(`msg:${me.id}`, 40, 60);
+    const [blocked] = await Promise.all([blockedBetween(me.id, other), limit(`msg:${me.id}`, 40, 60)]);
+    if (blocked) throw new Say('You cannot send messages in this chat.');
     const kind = oneOf(m.kind, ['text', 'product', 'image', 'voice', 'doc', 'place'] as const, 'message');
     const row: { text: string; data: Record<string, unknown> } = { text: '', data: {} };
     if (kind === 'text' || kind === 'place') row.text = text(m.text, 'Your message', 1, kind === 'text' ? 2000 : 80);
@@ -86,10 +86,10 @@ export async function sendMessage(convId: string, m: Outgoing) {
     if (c.kind === 'shop') {
       patch.twin_for = null; // an owner's own message always wins over a Twin reply in progress
       if (kind === 'product' && !owner) Object.assign(patch, { product_id: m.pid, variant: row.data.variant, neg: null });
-      await admin.from('twin_drafts').delete().eq('conv_id', c.id);
       const answer = !owner && kind === 'text' && c.businesses!.twin_on && !c.twin_paused;
       if (answer) { patch.twin_for = msg.id; after(() => runTwin(c.id, msg.id)); }
-      must(await admin.from('conversations').update(patch).eq('id', c.id).select('id'));
+      const [saved] = await Promise.all([admin.from('conversations').update(patch).eq('id', c.id).select('id'), admin.from('twin_drafts').delete().eq('conv_id', c.id)]);
+      must(saved);
     }
     return msg;
   });
@@ -97,11 +97,12 @@ export async function sendMessage(convId: string, m: Outgoing) {
 
 export async function readChat(convId: string) {
   return asMe(async (me) => {
-    const { c } = await open(me.id, convId);
-    const { data: p } = await admin.from('profile_private').select('privacy').eq('user_id', me.id).single();
+    const [{ c }, { data: p }] = await Promise.all([open(me.id, convId), admin.from('profile_private').select('privacy').eq('user_id', me.id).single()]);
     must(await admin.from('conv_reads').upsert({ conv_id: c.id, user_id: me.id, last_read_at: new Date().toISOString(), visible: p?.privacy?.receipts !== false }).select('conv_id'));
-    await admin.from('conv_prefs').update({ force_unread: false }).eq('conv_id', c.id).eq('user_id', me.id).eq('force_unread', true);
-    await admin.from('notifications').update({ read: true }).eq('user_id', me.id).eq('href', `/chat/${c.id}`).eq('read', false);
+    await Promise.all([
+      admin.from('conv_prefs').update({ force_unread: false }).eq('conv_id', c.id).eq('user_id', me.id).eq('force_unread', true),
+      admin.from('notifications').update({ read: true }).eq('user_id', me.id).eq('href', `/chat/${c.id}`).eq('read', false),
+    ]);
     return {};
   });
 }

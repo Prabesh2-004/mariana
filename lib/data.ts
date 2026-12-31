@@ -1,11 +1,19 @@
 'use client';
 import useSWR, { mutate } from 'swr';
 import { db } from './supabase';
-import type { Activity, Biz, Chat, Doc, Hub, Message, Note, Order, Product, Story } from './types';
+import type { Activity, Biz, Chat, Doc, Hub, Message, Note, Order, Private, Product, Profile, Story } from './types';
 
 const get = async <T,>(q: PromiseLike<{ data: unknown; error: { message: string } | null }>) => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data as T; };
 /* Refresh every list whose name is given, for example after a save. */
 export const refresh = (...names: string[]) => mutate((k) => Array.isArray(k) && names.includes(k[0]));
+/* Who is signed in, or why nobody is. */
+export const useMe = () => useSWR(['me'], async () => {
+  const { data: { session }, error } = await db.auth.getSession();
+  if (error && !session && error.name === 'AuthRetryableFetchError') throw error; // offline is not signed out
+  if (!session) return { go: '/' as const };
+  const id = session.user.id, [me, priv] = await Promise.all([get<Profile | null>(db.from('profiles').select('*').eq('id', id).maybeSingle()), get<Private | null>(db.from('profile_private').select('phone,privacy,notif,lang,theme').eq('user_id', id).maybeSingle())]);
+  return me && priv ? { me, priv } : { go: '/login' as const };
+});
 const BIZ = '*, shops(*)', BIZ_MINI = 'id,name,logo_url,color,owner_id';
 
 export const useMyBiz = (me: string) => useSWR(['mybiz', me], () => get<Biz[]>(db.from('businesses').select(BIZ).eq('owner_id', me).order('created_at').order('created_at', { referencedTable: 'shops' })));

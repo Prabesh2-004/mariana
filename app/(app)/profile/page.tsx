@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { refresh } from '@/lib/data';
 import { useApp } from '@/components/app';
 import { QR } from '@/components/qr';
 import { BizForm, PhotoPick } from '@/components/shop';
@@ -17,6 +17,6 @@ export default function Profile() {
     <h2>Tools</h2><div className="card list">{biz && <Row go="/twin" i="bot" title={T('Mariana Twin')} sub={biz.twin_on ? 'On' : 'Off'} />}<Row go="/orders" i="package" title={T(biz ? 'Orders' : 'My orders')} /><Row go="/vault" i="folder-lock" title={T('Vault')} /><Row go="/megaphone" i="megaphone" title={T('Megaphone')} /><Row go="/connected" i="link" title="Connected accounts" sub="Planned" /><Row go="/planned" i="layout-grid" title="Planned features" sub="Voice, calls, offline and more" /><Row go="/help" i="circle-help" title={T('Help and support')} /></div>{bizs.length > 0 && !biz && <p className="hint">You run {plural(bizs.length, 'business', 'businesses')}. Switch from the Menu.</p>}</Page>;
 }
 function EditMe() {
-  const { me, priv } = useApp(), { close, toast } = useOverlay(), r = useRouter(), [pic, setPic] = useState(me.avatar_url);
-  return <><h2>Edit profile</h2><Form save="Save profile" cancel={close} onSave={async (d) => { const x = await saveProfile({ name: d.name, handle: d.handle, bio: d.bio, city: d.city, phone: d.phone, avatar_url: pic }); if (!x.ok) return x.error; r.refresh(); close(); toast('Profile saved'); }}><PhotoPick label="Change photo" url={pic} set={setPic} name={me.name} /><Field label="Name" name="name" maxLength={40} defaultValue={me.name} /><Field label="Mariana Handle" name="handle" prefix="@" maxLength={20} autoCapitalize="none" defaultValue={me.handle} hint="Changing it breaks your old QR Pass." /><Field label="About" name="bio" area={3} maxLength={140} defaultValue={me.bio} /><Field label="City" name="city" maxLength={60} defaultValue={me.city} /><Field label="Phone (optional)" name="phone" type="tel" maxLength={20} defaultValue={priv.phone} hint="Hidden unless you show it in Settings." /></Form></>;
+  const { me, priv } = useApp(), { close, toast } = useOverlay(), [pic, setPic] = useState(me.avatar_url);
+  return <><h2>Edit profile</h2><Form save="Save profile" cancel={close} onSave={async (d) => { const x = await saveProfile({ name: d.name, handle: d.handle, bio: d.bio, city: d.city, phone: d.phone, avatar_url: pic }); if (!x.ok) return x.error; void refresh('me'); close(); toast('Profile saved'); }}><PhotoPick label="Change photo" url={pic} set={setPic} name={me.name} /><Field label="Name" name="name" maxLength={40} defaultValue={me.name} /><Field label="Mariana Handle" name="handle" prefix="@" maxLength={20} autoCapitalize="none" defaultValue={me.handle} hint="Changing it breaks your old QR Pass." /><Field label="About" name="bio" area={3} maxLength={140} defaultValue={me.bio} /><Field label="City" name="city" maxLength={60} defaultValue={me.city} /><Field label="Phone (optional)" name="phone" type="tel" maxLength={20} defaultValue={priv.phone} hint="Hidden unless you show it in Settings." /></Form></>;
 }

@@ -11,8 +11,9 @@ import { clock, day, npr, online, seen } from '@/lib/format';
 import { db } from '@/lib/supabase';
 import useSWR from 'swr';
 import type { Message, Profile } from '@/lib/types';
-import { answerDraft, chatPref, offerOrder, openFile, readChat, sendMessage, takeOver } from '@/app/actions/chat';
+import { answerDraft, chatPref, offerOrder, openFile, sendMessage, takeOver } from '@/app/actions/chat';
 import { uploadPhoto } from '@/lib/upload';
+import { quiet } from '@/lib/quiet';
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params), { data: c, error, mutate } = useConv(id);
@@ -32,7 +33,7 @@ function Chat({ c }: { c: ConvRow }) {
   // Opening a customer's chat puts you behind the counter, opening any other chat makes you yourself again.
   useEffect(() => { if (owner && biz?.id !== shop!.id && bizs.some((b) => b.id === shop!.id)) useBiz(shop!.id); else if (!owner && biz) useBiz(null); }, [owner]); // eslint-disable-line
   const newest = msgs?.at(-1)?.id;
-  useEffect(() => { const see = () => { if (!document.hidden && newest) void readChat(c.id).then(() => refresh('chats', 'notes')).catch(() => {}); }; see(); document.addEventListener('visibilitychange', see); return () => document.removeEventListener('visibilitychange', see); }, [c.id, newest]);
+  useEffect(() => { const see = () => { if (!document.hidden && newest) void quiet('read', c.id).then(() => refresh('chats', 'notes')).catch(() => {}); }; see(); document.addEventListener('visibilitychange', see); return () => document.removeEventListener('visibilitychange', see); }, [c.id, newest]);
   useLayoutEffect(() => { const e = log.current; if (e && stick.current) e.scrollTop = e.scrollHeight; }, [lastId, c.twin_for, c.twin_drafts, msgs?.length]);
 
   // Photos and order cards grow after they load, so keep the newest message in view.
@@ -59,7 +60,7 @@ function Chat({ c }: { c: ConvRow }) {
       {msgs && msgs.length >= n && <button type="button" className="sysmsg" onClick={() => { stick.current = false; setN(n + 100); }}>Show older messages</button>}
       {!msgs ? <Spin /> : !all.length && <Empty i="message-circle" title={`Say hello to ${first}`} text="This is the start of your chat." />}
       {all.map((m) => { const x = day(m.created_at), show = x !== d; d = x; const q = m as Message & { out?: Out }; return <div key={m.id} style={{ display: 'contents' }}>{show && <p className="day">{x}</p>}<Bubble m={m} mine={shop ? m.from_shop === owner : m.sender_id === me.id} owner={owner} read={!!otherRead && otherRead >= m.created_at} basis={owner ? act?.find((a) => a.message_id === m.id) : undefined} retry={m.failed && q.out ? () => send(q.out!, m.id) : undefined} /></div>; })}
-      {c.twin_for && twinOn && <div className={`msg ${owner ? 'mine' : 'theirs'}`}><div className="bub typing" role="status" aria-label="The Twin is writing"><i /><i /><i /></div></div>}</div>
+      {c.twin_for && twinOn && <div className={`msg ${owner ? 'mine' : 'theirs'}`}><div className="bub typing" role="status" aria-label={owner ? 'The Twin is writing' : `${name} is typing`}><i /><i /><i /></div></div>}</div>
     {owner && c.twin_drafts && <Draft c={c} edit={(t) => { setText(t); box.current?.focus(); }} />}
     {chips.length > 0 && !text && !(owner && c.twin_drafts) && <div className="suggest" role="group" aria-label="Quick replies">{chips.map((s) => <button key={s} type="button" className="chip" onClick={() => { setText(s); box.current?.focus(); }}>{s}</button>)}</div>}
     <Composer text={text} setText={setText} box={box} send={send} c={c} owner={owner} />
@@ -69,7 +70,7 @@ function Bubble({ m, mine, owner, read, basis, retry }: { m: Message; mine: bool
   const { open, toast } = useOverlay();
   if (m.kind === 'sys') return <p className="sysmsg">{m.text}</p>;
   const file = async () => { const r = await openFile(m.id); if (!r.ok) return toast(r.error, 'bad'); if ('rows' in r.data && r.data.rows) open(r.data.name ?? 'Document', <><h2>{r.data.name}</h2><Table rows={r.data.rows} /></>); else window.open(r.data.url, '_blank', 'noopener'); };
-  return <div className={`msg ${mine ? 'mine' : 'theirs'} ${m.twin ? 'twin' : ''} k-${m.kind} ${m.failed ? 'failed' : ''}`} onContextMenu={!mine && m.sender_id ? (e) => { e.preventDefault(); open('Report message', <ReportForm type="message" id={m.id} name="this message" />); } : undefined}>{m.twin && <span className="tag"><Twin s={16} /> Mariana Twin</span>}
+  return <div className={`msg ${mine ? 'mine' : 'theirs'} ${owner && m.twin ? 'twin' : ''} k-${m.kind} ${m.failed ? 'failed' : ''}`} onContextMenu={!mine && m.sender_id ? (e) => { e.preventDefault(); open('Report message', <ReportForm type="message" id={m.id} name="this message" />); } : undefined}>{owner && m.twin && <span className="tag"><Twin s={16} /> Mariana Twin</span>}
     <div className="bub">{m.kind === 'product' ? <Shared pid={m.data.pid} variant={m.data.variant} /> : m.kind === 'order' ? <OrderById id={m.data.oid} /> : m.kind === 'image' ? <button type="button" className="photo" aria-label="Open photo" onClick={() => open('Photo', <><h2>Photo</h2><img src={sized(m.data.url, 1400)} alt="Shared" style={{ width: '100%', borderRadius: 18 }} /></>)}><img className="art" src={sized(m.data.url, 600)} alt="Shared" /></button>
       : m.kind === 'voice' ? <Voice m={m} /> : m.kind === 'doc' ? <button type="button" className="docmsg" onClick={file}><Icon n="file-text" s={24} /><span><b>{m.data.name}</b><small>Tap to open</small></span></button> : m.kind === 'place' ? <a className="docmsg" target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(m.text)}`}><Icon n="map-pin" s={24} /><span><b>{m.text}</b><small>Open in a map</small></span></a> : <p style={{ whiteSpace: 'pre-wrap' }}>{m.text}</p>}
       <span className="meta"><time dateTime={m.created_at}>{clock(m.created_at)}</time>{mine && !m.failed && <i className={read ? 'rd' : ''} title={m.pending ? 'Sending' : read ? 'Read' : 'Sent'}><Icon n={m.pending ? 'clock' : read ? 'check-check' : 'check'} s={15} /><span className="sr">{m.pending ? 'Sending' : read ? 'Read' : 'Sent'}</span></i>}</span></div>

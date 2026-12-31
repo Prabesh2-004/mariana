@@ -23,24 +23,29 @@ async function shopFacts(businessId: string) {
 /* Runs after a customer's message is saved. Only business chats ever reach this function. */
 export async function runTwin(convId: string, messageId: string) {
   await wait(1200); // people often send two or three short messages in a row
-  const { data: c } = await admin.from('conversations').select('*').eq('id', convId).single();
+  const { data: c } = await admin.from('conversations').select('*, businesses(id,owner_id,twin_on,twin_auto)').eq('id', convId).single();
   if (!c || c.kind !== 'shop' || c.twin_for !== messageId) return;
-  const { data: biz } = await admin.from('businesses').select('id,owner_id,twin_on,twin_auto').eq('id', c.business_id).single();
+  const biz = c.businesses as { id: string; owner_id: string; twin_on: boolean; twin_auto: boolean } | null;
   if (!biz?.twin_on || c.twin_paused) return void stop(convId, messageId);
 
   let ask = '', plan: Plan;
   try {
-    const last = must(await admin.from('messages').select('from_shop,twin,kind,text,data').eq('conv_id', convId).neq('kind', 'sys').order('created_at', { ascending: false }).limit(12)).reverse();
-    ask = last.filter((m) => !m.from_shop && m.text).at(-1)?.text ?? '';
     const day = new Date().toISOString().slice(0, 10), max = Number(process.env.TWIN_DAILY_LIMIT) || 100;
-    if (must(await admin.rpc('hit_limit', { k: `twin:${biz.id}:${day}`, max_hits: max, secs: 86400 }))) throw new TwinBusy(`Today's limit of ${max} AI replies is used up`);
-    const f = await shopFacts(biz.id), neg = c.neg as Neg;
+    const [recent, over, f] = await Promise.all([
+      admin.from('messages').select('from_shop,twin,kind,text,data').eq('conv_id', convId).neq('kind', 'sys').order('created_at', { ascending: false }).limit(12),
+      admin.rpc('hit_limit', { k: `twin:${biz.id}:${day}`, max_hits: max, secs: 86400 }),
+      shopFacts(biz.id),
+    ]);
+    const last = must(recent).reverse();
+    ask = last.filter((m) => !m.from_shop && m.text).at(-1)?.text ?? '';
+    if (must(over)) throw new TwinBusy(`Today's limit of ${max} AI replies is used up`);
+    const neg = c.neg as Neg;
     const read = await readMessage({
       sheet: f.sheet, lang: f.rules.lang,
       offer: neg?.status === 'offered' ? { product_id: neg.pid, quantity: neg.qty, price_each_npr: neg.offer } : null,
       chat: last.map((m) => ({ from: m.from_shop ? (m.twin ? 'you' : 'shop owner') : 'customer', text: m.kind === 'product' ? `(shared product ${m.data?.pid})` : m.kind === 'order' ? '(order summary)' : m.text || `(${m.kind})` })),
     });
-    plan = decide(read, { items: f.items, rules: f.rules, neg, pid: c.product_id, facts: f.facts });
+    plan = decide(read, { items: f.items, rules: f.rules, neg, pid: c.product_id, facts: f.facts, said: last.filter((m) => m.from_shop && m.text).slice(-6).map((m) => m.text as string) });
   } catch (e) {
     if (!(e instanceof TwinBusy)) console.error(e);
     plan = { text: '', kind: 'handoff', what: 'Could not answer, so it is waiting for you', basis: e instanceof TwinBusy ? e.message : 'Something went wrong' };
@@ -59,7 +64,7 @@ export async function runTwin(convId: string, messageId: string) {
 const stop = (convId: string, messageId: string) => admin.from('conversations').update({ twin_for: null }).eq('id', convId).eq('twin_for', messageId);
 
 async function waitForOwner(convId: string, biz: { id: string; owner_id: string }, plan: Plan, ask: string) {
-  must(await admin.from('messages').insert({ conv_id: convId, kind: 'sys', from_shop: true, text: 'Message delivered. The shop owner will reply personally.' }).select('id'));
+  must(await admin.from('messages').insert({ conv_id: convId, kind: 'sys', from_shop: true, text: 'The shop has your message and will reply here soon.' }).select('id'));
   must(await admin.from('twin_activity').insert({ business_id: biz.id, conv_id: convId, kind: 'handoff', what: plan.what, ask, reply: '', basis: plan.basis }).select('id'));
   await notify('messages', [{ user_id: biz.owner_id, business_id: biz.id, icon: 'bot', text: `Your Twin could not answer a customer. ${plan.basis}.`, href: `/chat/${convId}` }]);
 }
