@@ -1,0 +1,265 @@
+{
+ "P": [
+  {
+   "name": "Classic Cotton Shirt",
+   "category": "Tops",
+   "price": 1000,
+   "floor": 850,
+   "stock": 64,
+   "art": "shirt",
+   "bg": "#a9d3d3",
+   "description": "A regular-fit shirt in 140 gsm combed cotton. Pre-washed, so it keeps its size, with a chest pocket and shell buttons.",
+   "details": [
+    "100% combed cotton",
+    "Regular fit, long sleeves",
+    "Machine wash cold"
+   ],
+   "colors": [
+    {
+     "n": "Ivory",
+     "hex": "#f6f3ec"
+    },
+    {
+     "n": "Sky",
+     "hex": "#a9c9e6"
+    },
+    {
+     "n": "Forest",
+     "hex": "#3f7258"
+    }
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
+  },
+  {
+   "name": "Everyday Linen Kurta",
+   "category": "Tops",
+   "price": 1800,
+   "floor": 1550,
+   "stock": 22,
+   "art": "kurta",
+   "bg": "#f4d5b4",
+   "description": "A knee-length kurta in a breathable linen blend, with a band collar and hand-finished placket.",
+   "details": [
+    "55% linen, 45% cotton",
+    "Straight cut with side slits",
+    "Hand wash"
+   ],
+   "colors": [
+    {
+     "n": "Teal",
+     "hex": "#1f6f78"
+    },
+    {
+     "n": "Rust",
+     "hex": "#b5532f"
+    }
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
+  },
+  {
+   "name": "Valley Fleece Hoodie",
+   "category": "Outerwear",
+   "price": 2400,
+   "floor": 2050,
+   "stock": 31,
+   "art": "hoodie",
+   "bg": "#d3dbe2",
+   "description": "Brushed fleece inside, smooth cotton outside. Made for cold Kathmandu mornings.",
+   "details": [
+    "320 gsm cotton fleece",
+    "Relaxed fit",
+    "Ribbed cuffs and hem"
+   ],
+   "colors": [
+    {
+     "n": "Coral",
+     "hex": "#e2674a"
+    },
+    {
+     "n": "Charcoal",
+     "hex": "#454f57"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ]
+  },
+  {
+   "name": "Denim Trucker Jacket",
+   "category": "Outerwear",
+   "price": 3200,
+   "floor": 2800,
+   "stock": 4,
+   "art": "jacket",
+   "bg": "#f1dcc0",
+   "description": "Mid-weight denim with contrast stitching. It softens and fades with wear.",
+   "details": [
+    "12 oz cotton denim",
+    "Two chest pockets",
+    "Wash inside out"
+   ],
+   "colors": [
+    {
+     "n": "Indigo",
+     "hex": "#3f6796"
+    },
+    {
+     "n": "Black",
+     "hex": "#33383d"
+    }
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L"
+   ]
+  },
+  {
+   "name": "Relaxed Chino Trousers",
+   "category": "Bottoms",
+   "price": 1900,
+   "floor": 1600,
+   "stock": 27,
+   "art": "trousers",
+   "bg": "#cfe0d2",
+   "description": "Easy through the leg with a slight taper. Works with the shirt or the hoodie.",
+   "details": [
+    "98% cotton, 2% elastane",
+    "Relaxed taper",
+    "Four pockets"
+   ],
+   "colors": [
+    {
+     "n": "Sand",
+     "hex": "#c9a877"
+    },
+    {
+     "n": "Olive",
+     "hex": "#6d7248"
+    }
+   ],
+   "sizes": [
+    "30",
+    "32",
+    "34",
+    "36"
+   ]
+  },
+  {
+   "name": "Handwoven Pashmina Shawl",
+   "category": "Accessories",
+   "price": 4500,
+   "floor": 4000,
+   "stock": 9,
+   "art": "shawl",
+   "bg": "#f3cdbf",
+   "description": "Woven on a handloom in Bhaktapur. Light enough to fold into a bag, warm enough for an evening out.",
+   "details": [
+    "70% pashmina, 30% silk",
+    "70 × 200 cm",
+    "Dry clean only"
+   ],
+   "colors": [
+    {
+     "n": "Rhododendron",
+     "hex": "#b3234a"
+    },
+    {
+     "n": "Smoke",
+     "hex": "#6b7780"
+    }
+   ],
+   "sizes": [
+    "One size"
+   ]
+  },
+  {
+   "name": "Dhaka Weave Topi",
+   "category": "Accessories",
+   "price": 650,
+   "floor": 550,
+   "stock": 40,
+   "art": "topi",
+   "bg": "#d9e6ea",
+   "description": "A traditional cap in patterned Dhaka cloth from Palpa, lined with soft cotton.",
+   "details": [
+    "Handwoven Dhaka cloth",
+    "Cotton lining",
+    "Spot clean"
+   ],
+   "colors": [
+    {
+     "n": "Crimson",
+     "hex": "#a83232"
+    },
+    {
+     "n": "Night",
+     "hex": "#2b3d55"
+    }
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L"
+   ]
+  },
+  {
+   "name": "Canvas Market Tote",
+   "category": "Accessories",
+   "price": 450,
+   "floor": 380,
+   "stock": 0,
+   "art": "tote",
+   "bg": "#ffd2c5",
+   "description": "Heavy canvas with long handles and an inside pocket. Holds a full market run.",
+   "details": [
+    "16 oz cotton canvas",
+    "38 × 42 cm",
+    "Machine wash cold"
+   ],
+   "colors": [
+    {
+     "n": "Natural",
+     "hex": "#ead9b8"
+    }
+   ],
+   "sizes": [
+    "One size"
+   ]
+  }
+ ],
+ "faqs": [
+  {
+   "q": "What are your opening hours?",
+   "a": "We are open from 10:00 to 19:00, Sunday to Friday, and from 11:00 to 17:00 on Saturday."
+  },
+  {
+   "q": "Do you deliver?",
+   "a": "Yes. Delivery inside the Kathmandu Valley costs NPR 120 and takes one to two days."
+  },
+  {
+   "q": "Can I exchange or return an item?",
+   "a": "You can exchange unworn items with the tag on within 7 days."
+  },
+  {
+   "q": "Where is the shop?",
+   "a": "We have 2 shops: Jhamsikhel Road, Lalitpur and Mangal Bazaar, Patan."
+  },
+  {
+   "q": "How can I pay?",
+   "a": "You can pay in cash or by mobile wallet when you collect the order or when it is delivered."
+  }
+ ]
+}

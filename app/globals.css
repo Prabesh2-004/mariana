@@ -1,0 +1,54 @@
+/* The app always looks like a phone: full screen on a real phone, a centred frame on anything wider.
+   .phone is the container every size rule in design.css measures, so the sidebar layout there stays off
+   while the frame is this narrow. */
+html, body { background: #cfdee2; } html[data-theme='dark'], [data-theme='dark'] body { background: #050c0e; }
+body { overflow: hidden; }
+.stage { height: 100dvh; display: grid; place-items: center; }
+.phone { container: phone / size; position: relative; width: 100%; height: 100%; overflow: hidden; overflow: clip; background: var(--bg); color: var(--ink); isolation: isolate; }
+/* Inside this size container Chrome's scroll anchoring misjudges positions: a press or a keystroke threw forms towards the top
+   and the click missed its button. The chat log scrolls on its own and keeps anchoring. */
+.sheet, #main, .listpane { overflow-anchor: none; }
+@media (min-width: 600px) { .phone { --ph: min(calc(100dvh - 36px), 800px); width: clamp(340px, calc(var(--ph) * .47), 375px); box-sizing: content-box; height: var(--ph); border: 10px solid #0c1c21; border-radius: 46px; box-shadow: 0 0 0 1.5px #35525b, 0 26px 70px rgb(0 24 31 / .34); } }
+@media (min-width: 600px) and (max-height: 640px) { .phone { height: 100dvh; border-width: 0 8px; border-radius: 0; } }
+#app { height: 100%; }
+#app > main { min-height: 0; } #app > .welcome { min-height: 100cqh; }
+a { color: inherit; text-decoration: none; } a.link { text-decoration: underline; }
+a.btn, a.row, a.conv, a.pcard, a.scard { cursor: pointer; } a.row:hover { background: var(--sunk); }
+.svg { display: contents; } img.art { object-fit: cover; }
+.av > img, .av > .svg > svg { display: block; width: 100%; height: 100%; border-radius: var(--av); object-fit: cover; }
+.shopid .av > img, .shopid .av > .svg > svg { border: 4px solid var(--bg); }
+.scard > .svg > .art, .frame > .svg > .art, .frame > .art, .scard > .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pcard .art { aspect-ratio: 1; height: auto; width: 100%; } .pcard.out .art { filter: saturate(.35); opacity: .75; }
+.shared .art { flex: none; width: 104px; height: 112px; border-radius: 14px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.tabs { position: relative; z-index: 2; }
+.scrim { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: rgb(4 30 36 / .55); animation: fade .18s; } @keyframes fade { from { opacity: 0; } }
+.sheet { position: relative; } @keyframes up { from { transform: translateY(100%); } }
+@container phone (max-width: 900px) { .scrim { place-items: end center; } .sheet { width: 100%; max-width: 640px; max-height: 88cqh; margin: 0; border-radius: 26px 26px 0 0; padding: 26px 20px max(20px, env(safe-area-inset-bottom)); animation: up .24s ease-out; } .sheet::before { content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--line); } }
+.spin { display: grid; place-items: center; padding: 60px 0; color: var(--mute); }
+.spin::after { content: ''; width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: turn .8s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
+.upl { position: relative; } .upl input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; min-height: 0; }
+.upl:focus-within { outline: 3px solid var(--twin); outline-offset: 2px; border-radius: 14px; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .shots > * { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; } .shots img { width: 100%; height: 100%; object-fit: cover; } .shots .rm { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; background: rgb(4 30 36 / .7); color: #fff; }
+.shots .addp { display: grid; place-items: center; align-content: center; gap: 4px; border: 2px dashed var(--line); color: var(--mute); font-size: 14px; }
+.msg.failed .bub { opacity: .6; } .failtxt { font-size: 14px; color: var(--bad); font-weight: 600; }
+.lead b { color: var(--ink); }
+.ebody .stack .btn { width: 100%; }
+.pickph { display: flex; align-items: center; gap: 14px; }
+.colorrow { display: grid; grid-template-columns: 48px 1fr 44px; gap: 8px; align-items: center; } .colorrow input[type='color'] { padding: 4px; }
+.qrbox svg, .qrmini svg { width: 100%; height: auto; }
+.muted { opacity: .6; }
+.thread .post .card header button { color: var(--mute); }
+.log { overscroll-behavior: contain; } .scontent .btn { width: 100%; }
+.danger-text { color: var(--bad); }
+.voice audio { display: none; }
+
+@container phone (max-width: 900px) { .panes.atlist { min-height: 100%; } .atlist .listpane { min-height: 100%; } }
+.facts .svg > svg { grid-row: span 2; }
+
+/* Back button on pages without a title bar: above the content, or over the cover on a shop page */
+.floatback { justify-self: start; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); } .page:has(> .shop) > .floatback { position: absolute; top: 28px; left: 26px; z-index: 5; box-shadow: var(--shadow); } #main { position: relative; }
+@container phone (min-width: 901px) { .page:has(> .shop) > .floatback { top: 44px; left: 46px; } }
+
+/* Password box with its Show button */
+.pass-in { position: relative; } .pass-in input { width: 100%; padding-right: 76px; } .pass-in button { position: absolute; top: 0; right: 0; height: 100%; min-width: 64px; padding: 0 14px; text-align: center; }
