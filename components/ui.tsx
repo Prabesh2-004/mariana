@@ -3,13 +3,16 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ICONS } from '@/lib/icons';
-import { initialsSvg, logoMark, productSvg, sceneSvg, twinMark } from '@/lib/art';
+import { initialsSvg, productSvg, sceneSvg, twinMark } from '@/lib/art';
 import type { Product } from '@/lib/types';
 
 export const Icon = ({ n, s = 20 }: { n: string; s?: number }) => <svg className="ic" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[n] ?? ICONS.info }} />;
 /* Only our own drawings come through here. lib/art.ts escapes any name inside them. */
 export const Svg = ({ html }: { html: string }) => <span className="svg" dangerouslySetInnerHTML={{ __html: html }} />;
-export const Logo = ({ s = 36 }: { s?: number }) => <Svg html={logoMark(s)} />;
+/* The M alone on a white tile, for small places and dark backgrounds. */
+export const Logo = ({ s = 36 }: { s?: number }) => <span className="logotile" style={{ width: s, height: s }}><img src="/logo-mark.webp" alt="" /></span>;
+/* The whole logo with the name under it. */
+export const FullLogo = ({ w }: { w: number }) => <img className="fulllogo" src="/logo.webp" alt="MARIANA" width={w} height={Math.round(w * 403 / 720)} />;
 export const Twin = ({ s = 40, on = true }: { s?: number; on?: boolean }) => <Svg html={twinMark(s, on)} />;
 /* Ask Cloudinary for a picture no larger than the place it is shown. */
 export const sized = (url: string, w: number) => url.replace('/image/upload/', `/image/upload/c_limit,w_${w},q_auto/`);

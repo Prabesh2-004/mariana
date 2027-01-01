@@ -119,10 +119,6 @@ function productArt(p, { color, view = 'front', bg } = {}) {
 }
 
 /* ---------- Brand marks ---------- */
-function logoMark(size = 36) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="var(--field)"/>
-    <g fill="none" stroke-width="6" stroke-linecap="round"><path d="M22 35V22a7 7 0 0 1 14 0V35" stroke="var(--twin)"/><path d="M12 35V22a7 7 0 0 1 14 0V35" stroke="#fff"/></g></svg>`;
-}
 function twinMark(size = 40, on = true) {
   const a = on ? "var(--twin)" : '#93a5a8', b = on ? "color-mix(in srgb,var(--twin) 50%,#fff)" : '#c3cfd1';
   return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="30" cy="24" r="16" fill="${b}"/><circle cx="19" cy="24" r="16" fill="${a}"/>
@@ -221,4 +217,4 @@ export function initialsSvg(name, color) {
   let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return `<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="${hexOr(color, pal[h % pal.length])}"/><text x="40" y="51" font-family="Mukta,'Anek Devanagari',sans-serif" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">${esc(t)}</text></svg>`;
 }
-export { logoMark, twinMark, portrait };
+export { twinMark, portrait };

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Btn, Field, Form, Icon, Logo } from './ui';
+import { Btn, Field, Form, FullLogo, Icon } from './ui';
 import { createProfile, register, resetPassword, sendReset, signIn, signOut } from '@/app/actions/auth';
 import { db } from '@/lib/supabase';
 
@@ -20,7 +20,7 @@ function useSignedIn(noProfile?: () => void) {
 
 /* One full page: logo and name first, then the step. */
 const Entry = ({ children, first, back }: { children: ReactNode; first?: boolean; back?: ReactNode }) => <div id="app" className="bare"><main className={`welcome ${first ? 'first' : ''}`}><div className="ebody">{back}
-  <div className="ebrand"><Logo s={first ? 80 : 56} />{first ? <h1>MARIANA</h1> : <b>MARIANA</b>}</div>{children}</div>
+  <div className="ebrand">{first ? <h1><FullLogo w={240} /></h1> : <FullLogo w={150} />}</div>{children}</div>
   <p className="fine">By continuing you agree to how we handle your data. <Link className="link" href="/privacy">Read about privacy</Link></p></main></div>;
 
 export function Welcome() { useSignedIn(); return <Entry first><p className="tagline">Your people and your business, in one place</p><div className="stack"><Btn go="/login">Log in</Btn><Btn go="/register" c="ghost">Create account</Btn></div></Entry>; }

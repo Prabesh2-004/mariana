@@ -52,3 +52,7 @@ a.btn, a.row, a.conv, a.pcard, a.scard { cursor: pointer; } a.row:hover { backgr
 
 /* Password box with its Show button */
 .pass-in { position: relative; } .pass-in input { width: 100%; padding-right: 76px; } .pass-in button { position: absolute; top: 0; right: 0; height: 100%; min-width: 64px; padding: 0 14px; text-align: center; }
+
+/* Logo. Its navy letters need a light background, so the dark theme gives it a white card. */
+.logotile { display: inline-grid; place-items: center; flex: none; border-radius: 28%; background: #fff; } .logotile img { width: 88%; height: auto; } .pass header .logotile { margin-left: 0; }
+.fulllogo { display: block; max-width: 100%; height: auto; } [data-theme='dark'] .fulllogo { box-sizing: content-box; padding: 14px 18px; border-radius: 20px; background: #fff; }
